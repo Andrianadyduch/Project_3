@@ -1,0 +1,34 @@
+Витяг із фактичного виводу pytest під час запуску gen-test у sandbox Codex.
+Вилучено локальні абсолютні шляхи, стек бібліотеки та повтори трасування.
+
+configfile: pytest.ini
+plugins: Faker-40.69.0, platformdirs-4.14.10, allure-pytest-2.16.2
+collecting ... collected 5 items
+
+tests/test_login_required_fields.py::test_login_with_required_fields_empty[empty_username] ERROR [ 20%]
+tests/test_login_required_fields.py::test_login_with_required_fields_empty[empty_password] ERROR [ 40%]
+tests/test_login_required_fields.py::test_login_with_required_fields_empty[both_empty] ERROR [ 60%]
+tests/test_sorting_names.py::test_sort_products_by_name[name_ascending] ERROR [ 80%]
+tests/test_sorting_names.py::test_sort_products_by_name[name_descending] ERROR [100%]
+
+==================================== ERRORS ====================================
+___ ERROR at setup of test_login_with_required_fields_empty[empty_username] ____
+
+        chrome_binary = os.getenv("CHROME_BINARY")
+        if chrome_binary:
+            options.binary_location = chrome_binary
+
+>       browser = webdriver.Chrome(options=options)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conftest.py:22:
+[…]
+E       selenium.common.exceptions.SessionNotCreatedException: Message: session not created: Chrome instance exited. Examine ChromeDriver verbose log to determine the cause.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#sessionnotcreatedexception
+[…]
+=========================== short test summary info ============================
+ERROR tests/test_login_required_fields.py::test_login_with_required_fields_empty[empty_username]
+ERROR tests/test_login_required_fields.py::test_login_with_required_fields_empty[empty_password]
+ERROR tests/test_login_required_fields.py::test_login_with_required_fields_empty[both_empty]
+ERROR tests/test_sorting_names.py::test_sort_products_by_name[name_ascending]
+ERROR tests/test_sorting_names.py::test_sort_products_by_name[name_descending]
+============================== 5 errors in 16.93s ==============================

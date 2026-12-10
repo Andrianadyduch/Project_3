@@ -1,0 +1,51 @@
+name: QA CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build QA image
+        run: docker build --file Dockerfile --tag swag-labs-qa .
+
+      - name: Check test files for hardcoded secrets
+        run: |
+          docker run --rm --network none swag-labs-qa bash -euo pipefail -c '
+            find . -type f \( -name conftest.py -o -path "./tests/*.py" \) -print0 |
+              sort -z |
+              xargs -0 -r python scripts/hooks/block_secrets.py
+          '
+
+      - name: Run Ruff and check UI waits
+        run: |
+          docker run --rm --network none swag-labs-qa bash -euo pipefail -c '
+            find . -type f -name "*.py" -print0 |
+              sort -z |
+              xargs -0 -r python scripts/hooks/lint_and_check.py
+          '
+
+      - name: Run pytest in Docker
+        id: pytest
+        run: |
+          mkdir -p reports
+          docker run --rm --volume "$PWD/reports:/app/reports" swag-labs-qa
+
+      - name: Upload Allure results
+        if: ${{ !cancelled() && (steps.pytest.outcome == 'success' || steps.pytest.outcome == 'failure') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: allure-results
+          path: reports/allure-results/
+          if-no-files-found: warn

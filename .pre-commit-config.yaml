@@ -1,0 +1,22 @@
+repos:
+  - repo: local
+    hooks:
+      - id: block-secrets
+        name: Block hardcoded test secrets
+        entry: .venv/bin/python scripts/hooks/block_secrets.py
+        language: system
+        files: ^(?:tests/.*\.py|(?:.*/)?conftest\.py)$
+        fail_fast: true
+      - id: lint-and-check
+        name: Run Ruff and forbid time.sleep in UI code
+        entry: .venv/bin/python scripts/hooks/lint_and_check.py
+        language: system
+        types: [python]
+      - id: run-affected-tests
+        name: Run affected pytest tests
+        entry: .venv/bin/python scripts/hooks/run_affected_tests.py
+        language: system
+        files: ^(?:(?:tests|pages|utils)/.*\.py|(?:.*/)?conftest\.py|pytest\.ini)$
+        always_run: true
+        require_serial: true
+        verbose: true

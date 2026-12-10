@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 || -z ${1:-} ]]; then
+    printf 'Використання: bash scripts/gen-test "вимоги до автотестів"\n' >&2
+    exit 2
+fi
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+task="Прочитай AGENTS.md і правила для відповідних тестів. Застосуй скіл test-design із .agents/skills/test-design/SKILL.md для таблиці тест-кейсів і скіл test-data із .agents/skills/test-data/SKILL.md для параметрів та синтетичних даних. Реалізуй випадки за вимогами, зберігаючи наявні тести. Поверни таблицю, перелік змін і фактичні результати перевірок.
+
+Вимоги:
+$1"
+exec bash "$script_dir/run-qa-agent.sh" --exec test-implementer "$task"
